@@ -142,7 +142,17 @@ export function CheckoutCreate() {
       });
       setSessionUrl(res.data.checkout_url);
     } catch (err: any) {
-      setError(err.response?.data?.detail || "Failed to create checkout session.");
+      const detail = err.response?.data?.detail;
+      if (typeof detail === "string") {
+        setError(detail);
+      } else if (detail && typeof detail === "object") {
+        const missing = Array.isArray(detail.missing_fields)
+          ? ` Missing: ${detail.missing_fields.join(", ")}.`
+          : "";
+        setError(`${detail.message || "Failed to create checkout session."}${missing}`);
+      } else {
+        setError("Failed to create checkout session. Please check the product and company settings.");
+      }
     } finally {
       setLoading(false);
     }

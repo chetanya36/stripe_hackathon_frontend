@@ -36,7 +36,8 @@ export function CompanyOnboarding() {
       setSuccess("Company details saved successfully.");
       await fetchVendor();
     } catch (err: any) {
-      setError(err.response?.data?.detail || "Failed to save company details.");
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === "string" ? detail : "Failed to save company details.");
     } finally {
       setLoading(false);
     }
@@ -109,9 +110,10 @@ export function CompanyOnboarding() {
             </div>
           </div>
           <Input
-            label="Tax Registration Details (e.g., GST number)"
+            label="Tax Registration Details (e.g., GST number) *"
             value={form.tax_registration_details}
             onChange={(e) => handleChange("tax_registration_details", e.target.value)}
+            required
           />
           <Input
             label="Company Website (optional)"
